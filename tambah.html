@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tambah User</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .form-box {
+        border: 1px solid #ccc;
+        padding: 20px;
+        max-width: 500px;
+        background: #f9f9f9;
+    }
+    .form-box input {
+        display: block;
+        width: 95%;
+        margin-bottom: 10px;
+        padding: 8px;
+    }
+    button, a.btn { padding: 8px 16px; cursor: pointer; margin-right: 5px; text-decoration: none; }
+    .btn-simpan { background-color: #4caf50; color: white; border: none; }
+    .btn-batal { background-color: #ccc; color: black; }
+</style>
+</head>
+<body>
+
+<h2>Tambah User Baru</h2>
+
+<div class="form-box">
+    <form id="formTambah">
+        <input type="text" id="name" placeholder="Nama" required>
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="text" id="phone" placeholder="Telepon">
+        <input type="text" id="website" placeholder="Website">
+        <input type="text" id="street" placeholder="Jalan">
+        <input type="text" id="suite" placeholder="Suite/Apt">
+        <input type="text" id="city" placeholder="Kota">
+        <input type="text" id="zipcode" placeholder="Kode Pos">
+        <input type="text" id="lat" placeholder="Latitude">
+        <input type="text" id="lng" placeholder="Longitude">
+        <input type="text" id="company_name" placeholder="Nama Perusahaan">
+        <input type="text" id="catch_phrase" placeholder="Catch Phrase">
+        <input type="text" id="bs" placeholder="BS">
+        <button type="submit" class="btn-simpan">Simpan</button>
+        <a class="btn btn-batal" href="api_local.html">Batal</a>
+    </form>
+</div>
+
+<script>
+document.getElementById('formTambah').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append('aksi', 'tambah');
+    formData.append('name', document.getElementById('name').value);
+    formData.append('username', document.getElementById('username').value);
+    formData.append('email', document.getElementById('email').value);
+    formData.append('phone', document.getElementById('phone').value);
+    formData.append('website', document.getElementById('website').value);
+    formData.append('street', document.getElementById('street').value);
+    formData.append('suite', document.getElementById('suite').value);
+    formData.append('city', document.getElementById('city').value);
+    formData.append('zipcode', document.getElementById('zipcode').value);
+    formData.append('lat', document.getElementById('lat').value);
+    formData.append('lng', document.getElementById('lng').value);
+    formData.append('company_name', document.getElementById('company_name').value);
+    formData.append('catch_phrase', document.getElementById('catch_phrase').value);
+    formData.append('bs', document.getElementById('bs').value);
+
+    fetch('proses.php', {
+        method: 'POST',
+        body: formData
+    })
+        .then(res => res.json())
+        .then(hasil => {
+            alert(hasil.pesan);
+            if (hasil.sukses) {
+                window.location.href = 'api_local.html';
+            }
+        })
+        .catch(err => console.error('Error:', err));
+});
+</script>
+
+</body>
+</html>

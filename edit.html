@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Edit User</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .form-box {
+        border: 1px solid #ccc;
+        padding: 20px;
+        max-width: 500px;
+        background: #f9f9f9;
+    }
+    .form-box input {
+        display: block;
+        width: 95%;
+        margin-bottom: 10px;
+        padding: 8px;
+    }
+    button, a.btn { padding: 8px 16px; cursor: pointer; margin-right: 5px; text-decoration: none; }
+    .btn-simpan { background-color: #ffc107; border: none; }
+    .btn-batal { background-color: #ccc; color: black; }
+</style>
+</head>
+<body>
+
+<h2>Edit User</h2>
+
+<div class="form-box">
+    <form id="formEdit">
+        <input type="hidden" id="id">
+        <input type="text" id="name" placeholder="Nama" required>
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="text" id="phone" placeholder="Telepon">
+        <input type="text" id="website" placeholder="Website">
+        <input type="text" id="street" placeholder="Jalan">
+        <input type="text" id="suite" placeholder="Suite/Apt">
+        <input type="text" id="city" placeholder="Kota">
+        <input type="text" id="zipcode" placeholder="Kode Pos">
+        <input type="text" id="lat" placeholder="Latitude">
+        <input type="text" id="lng" placeholder="Longitude">
+        <input type="text" id="company_name" placeholder="Nama Perusahaan">
+        <input type="text" id="catch_phrase" placeholder="Catch Phrase">
+        <input type="text" id="bs" placeholder="BS">
+        <button type="submit" class="btn-simpan">Update</button>
+        <a class="btn btn-batal" href="api_local.html">Batal</a>
+    </form>
+</div>
+
+<script>
+// Ambil id dari URL, misal: edit.html?id=3
+const params = new URLSearchParams(window.location.search);
+const userId = params.get('id');
+
+if (!userId) {
+    alert('ID user tidak ditemukan');
+    window.location.href = 'api_local.html';
+}
+
+// ===== AMBIL DATA USER BERDASARKAN ID, ISI KE FORM =====
+fetch('data_json.php?id=' + userId)
+    .then(response => response.json())
+    .then(data => {
+        const user = data[0]; // data_json.php?id= mengembalikan array berisi 1 user
+        if (!user) {
+            alert('Data tidak ditemukan');
+            window.location.href = 'api_local.html';
+            return;
+        }
+
+        document.getElementById('id').value = user.id;
+        document.getElementById('name').value = user.name;
+        document.getElementById('username').value = user.username;
+        document.getElementById('email').value = user.email;
+        document.getElementById('phone').value = user.phone;
+        document.getElementById('website').value = user.website;
+        document.getElementById('street').value = user.address.street;
+        document.getElementById('suite').value = user.address.suite;
+        document.getElementById('city').value = user.address.city;
+        document.getElementById('zipcode').value = user.address.zipcode;
+        document.getElementById('lat').value = user.address.geo.lat;
+        document.getElementById('lng').value = user.address.geo.lng;
+        document.getElementById('company_name').value = user.company.name;
+        document.getElementById('catch_phrase').value = user.company.catchPhrase;
+        document.getElementById('bs').value = user.company.bs;
+    })
+    .catch(err => console.error('Error:', err));
+
+// ===== SUBMIT UPDATE =====
+document.getElementById('formEdit').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append('aksi', 'edit');
+    formData.append('id', document.getElementById('id').value);
+    formData.append('name', document.getElementById('name').value);
+    formData.append('username', document.getElementById('username').value);
+    formData.append('email', document.getElementById('email').value);
+    formData.append('phone', document.getElementById('phone').value);
+    formData.append('website', document.getElementById('website').value);
+    formData.append('street', document.getElementById('street').value);
+    formData.append('suite', document.getElementById('suite').value);
+    formData.append('city', document.getElementById('city').value);
+    formData.append('zipcode', document.getElementById('zipcode').value);
+    formData.append('lat', document.getElementById('lat').value);
+    formData.append('lng', document.getElementById('lng').value);
+    formData.append('company_name', document.getElementById('company_name').value);
+    formData.append('catch_phrase', document.getElementById('catch_phrase').value);
+    formData.append('bs', document.getElementById('bs').value);
+
+    fetch('proses.php', {
+        method: 'POST',
+        body: formData
+    })
+        .then(res => res.json())
+        .then(hasil => {
+            alert(hasil.pesan);
+            if (hasil.sukses) {
+                window.location.href = 'api_local.html';
+            }
+        })
+        .catch(err => console.error('Error:', err));
+});
+</script>
+
+</body>
+</html>

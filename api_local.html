@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Belajar API - Data Users</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    table, th, td {
+        border: 1px solid black;
+        padding: 8px;
+        border-collapse: collapse;
+    }
+    table { width: 100%; margin-top: 15px; }
+    th { background-color: #88dff3; }
+    button, a.btn { padding: 6px 12px; cursor: pointer; margin-right: 5px; text-decoration: none; display: inline-block; }
+    .btn-edit { background-color: #ffc107; border: none; color: black; }
+    .btn-hapus { background-color: #f44336; color: white; border: none; }
+    .btn-tambah { background-color: #4caf50; color: white; border: none; padding: 8px 16px; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<h2>Belajar API - Data Users</h2>
+
+<a class="btn btn-tambah" href="tambah.html">+ Tambah User</a>
+<button onclick="loadData()">Refresh Data</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Email</th>
+            <th>Kota</th>
+            <th>Alamat</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody id="hasil"></tbody>
+</table>
+
+<script>
+// ===== TAMPILKAN DATA =====
+function loadData() {
+    fetch('data_json.php')
+        .then(response => response.json())
+        .then(data => {
+            let html = "";
+            data.forEach(function (item, index) {
+                html += `<tr>
+                    <td>${index + 1}</td>
+                    <td>${item.name}</td>
+                    <td>${item.email}</td>
+                    <td>${item.address.city}</td>
+                    <td>${item.address.street} ${item.address.suite}</td>
+                    <td>
+                        <a class="btn btn-edit" href="edit.html?id=${item.id}">Edit</a>
+                        <button class="btn-hapus" onclick="hapusData(${item.id})">Hapus</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById("hasil").innerHTML = html;
+        })
+        .catch(err => console.error('Error:', err));
+}
+
+// ===== HAPUS DATA =====
+function hapusData(id) {
+    if (!confirm('Yakin mau hapus data ini?')) return;
+
+    const formData = new FormData();
+    formData.append('aksi', 'hapus');
+    formData.append('id', id);
+
+    fetch('proses.php', {
+        method: 'POST',
+        body: formData
+    })
+        .then(res => res.json())
+        .then(hasil => {
+            alert(hasil.pesan);
+            if (hasil.sukses) loadData();
+        })
+        .catch(err => console.error('Error:', err));
+}
+
+// Tampilkan data otomatis saat halaman dibuka
+window.onload = loadData;
+</script>
+
+</body>
+</html>
